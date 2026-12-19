@@ -5,7 +5,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import { describe, test, expect, beforeEach, mock } from 'bun:test';
+import { describe, test, expect, beforeEach, afterEach, mock } from 'bun:test';
 import { of, throwError } from 'rxjs';
 import { Reflector } from '@nestjs/core';
 import type { ExecutionContext, CallHandler } from '@nestjs/common';
@@ -50,6 +50,11 @@ describe('LoggingInterceptor', () => {
   let interceptor: LoggingInterceptor;
   let consoleLogSpy: ReturnType<typeof mock>;
   let consoleErrorSpy: ReturnType<typeof mock>;
+  // Bun runs every test file in one process, so a console mock left in place
+  // here leaks into later files (e.g. a spyOn(console, 'error') in the ws
+  // package would wrap this mock and inherit its recorded calls).
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
 
   beforeEach(() => {
     interceptor = new LoggingInterceptor();
@@ -57,6 +62,11 @@ describe('LoggingInterceptor', () => {
     consoleErrorSpy = mock(() => {});
     console.log = consoleLogSpy;
     console.error = consoleErrorSpy;
+  });
+
+  afterEach(() => {
+    console.log = originalConsoleLog;
+    console.error = originalConsoleError;
   });
 
   test('should log successful execution', async () => {
