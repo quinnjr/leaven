@@ -1,7 +1,10 @@
 name: PR Labeler
 
+# Not pull_request_target: since 2 December 2026 GitHub blocks that event by
+# default in public repositories, so the run died with startup_failure on
+# every PR.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -11,6 +14,8 @@ permissions:
 jobs:
   label:
     name: Add Labels
+    # A fork's pull_request token is read-only and cannot add labels.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v7
