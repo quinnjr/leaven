@@ -10,6 +10,16 @@ updates:
       timezone: America/New_York
     open-pull-requests-limit: 10
     groups:
+      # First, because a dependency joins the first group that matches it.
+      # Angular's runtime packages and its compiler-cli / build tooling must
+      # move in the same PR: split between the production and development
+      # groups, neither PR can build the docs site.
+      angular:
+        patterns:
+          - '@angular/*'
+        update-types:
+          - minor
+          - patch
       production-dependencies:
         dependency-type: production
         update-types:
